@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keto Dinner Draw</title>
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --card: #fffdf8;
+      --text: #1f1f1f;
+      --muted: #6a665f;
+      --accent: #2f6f4f;
+      --accent-2: #24563d;
+      --line: #ddd6c8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #fffdf8, var(--bg));
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.07);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+    }
+
+    .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .primary:hover { background: var(--accent-2); }
+
+    .secondary {
+      background: #ece7dc;
+      color: #2b2b2b;
+    }
+
+    .result {
+      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px dashed var(--line);
+      background: #fff;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      columns: 2;
+      column-gap: 18px;
+    }
+
+    li {
+      break-inside: avoid;
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      background: #fffcf6;
+      border: 1px solid #eee5d7;
+      border-radius: 10px;
+    }
+
+    label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 760px) {
+      ul { columns: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>Generator obiadu</h1>
+      <p class="sub">Odznacz pozycje, których teraz nie chcesz brać pod uwagę, i kliknij losowanie.</p>
+
+      <div class="controls">
+        <button class="primary" id="drawBtn">Losuj obiad</button>
+        <button class="secondary" id="allBtn" type="button">Zaznacz wszystko</button>
+        <button class="secondary" id="noneBtn" type="button">Odznacz wszystko</button>
+      </div>
+
+      <div class="result" id="result">Kliknij „Losuj obiad”.</div>
+
+      <ul id="dinnerList"></ul>
+    </section>
+  </main>
+
+  <script>
+    const dinners = [
+      "Camembert w panierce",
+      "Schaby",
+      "Rosół z pulpecikami",
+      "Spaghetti",
+      "Polędwiczki",
+      "Gyros",
+      "Mielone",
+      "Burgery",
+      "Kurczak / polędwiczki z sosem pieczarkowym",
+      "Kurczak / polędwiczki z sosem śmietanowym",
+      "Kurczak / polędwiczki z sosem serowym",
+      "Keto pizza - 200g sera + 2 jajka + oregano na jedną",
+      "Smażona kiełbasa",
+      "Keto klopsiki jak z Ikea?",
+      "Burgery fishbrotchen na bazie chleba keto",
+      "Cukinie faszerowane",
+      "Jajka z mizerią",
+      "Sałatka Big Mac",
+      "Leczo",
+      "Zupa tajska"
+    ];
+
+    const list = document.getElementById("dinnerList");
+    const result = document.getElementById("result");
+    const drawBtn = document.getElementById("drawBtn");
+    const allBtn = document.getElementById("allBtn");
+    const noneBtn = document.getElementById("noneBtn");
+
+    function renderList() {
+      dinners.forEach((name, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <label>
+            <input type="checkbox" data-name="${name}" checked />
+            <span>${i + 1}. ${name}</span>
+          </label>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function getSelected() {
+      return [...list.querySelectorAll('input[type="checkbox"]:checked')]
+        .map((el) => el.dataset.name);
+    }
+
+    drawBtn.addEventListener("click", () => {
+      const selected = getSelected();
+      if (!selected.length) {
+        result.textContent = "Najpierw zaznacz minimum jedną opcję.";
+        return;
+      }
+      const pick = selected[Math.floor(Math.random() * selected.length)];
+      result.textContent = "Dziś: " + pick;
+    });
+
+    allBtn.addEventListener("click", () => {
+      list.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+        el.checked = true;
+      });
+    });
+
+    noneBtn.addEventListener("click", () => {
+      list.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+        el.checked = false;
+      });
+    });
+
+    renderList();
+  </script>
+</body>
+</html>
